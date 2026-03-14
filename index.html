@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRIAF – Gestión de Reportes de Impactos con Aves y Fauna 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ═══════ LOGIN ═══════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="assets/cepa_logo.png" alt="CEPA Logo">
+      <h1>GRIAF</h1>
+      <div class="subtitle-main">GESTIÓN DE REPORTES DE IMPACTOS CON AVES Y FAUNA</div>
+      <div class="subtitle-gold">AIES-SOARG</div>
+    </div>
+    <hr class="login-divider">
+    <div class="login-section-title">Acceso al Sistema</div>
+    <div class="login-section-sub">Ingresa tus credenciales para continuar</div>
+    <div class="login-error" id="loginError">⚠️ Usuario o contraseña incorrectos.</div>
+    <div class="form-group">
+      <label>Usuario</label>
+      <input type="text" id="loginUser" placeholder="Noé López" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn-login" onclick="doLogin()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      Ingresar al Sistema
+    </button>
+    <div class="login-footer">AEROPUERTO INTERNACIONAL DE EL SALVADOR<br>"SAN ÓSCAR ARNULFO ROMERO Y GALDÁMEZ"</div>
+  </div>
+</div>
+
+<!-- ═══════ APP ═══════ -->
+<div id="app" style="display:none;flex-direction:row;min-height:100vh;">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <img src="assets/cepa_logo.png" alt="CEPA">
+      <div class="sidebar-header-text">
+        <div class="sidebar-brand">GRIAF</div>
+      </div>
+    </div>
+    <div class="sidebar-aies">AIES-SOARG</div>
+    <div class="sidebar-section">Principal</div>
+    <button class="nav-item active" onclick="showPage('inicio')" id="nav-inicio">
+      <span class="icon">⊞</span><span>Inicio</span>
+    </button>
+    <button class="nav-item" onclick="showPage('dashboard')" id="nav-dashboard">
+      <span class="icon">📊</span><span>Dashboard</span>
+    </button>
+    <div class="sidebar-section">Registros</div>
+    <button class="nav-item" onclick="showPage('base')" id="nav-base">
+      <span class="icon">📋</span><span>Base de Datos</span>
+    </button>
+    <button class="nav-item" onclick="openModal()" id="nav-nuevo">
+      <span class="icon">＋</span><span>Nuevo Reporte</span>
+    </button>
+    <div class="sidebar-section">Análisis</div>
+    <button class="nav-item" onclick="showPage('aerol')" id="nav-aerol">
+      <span class="icon">🛫</span><span>Aerolíneas</span>
+    </button>
+    <div class="sidebar-section">Administración</div>
+    <button class="nav-item" onclick="showPage('usuarios')" id="nav-usuarios" style="display:none">
+      <span class="icon">👥</span><span>Usuarios</span>
+    </button>
+    <div class="sidebar-section">Datos</div>
+    <button class="nav-item" onclick="showPage('importar')" id="nav-importar">
+      <span class="icon">📥</span><span>Importar Excel</span>
+    </button>
+    <button class="nav-item" onclick="exportExcel()" id="nav-exportar">
+      <span class="icon">📤</span><span>Exportar Excel</span>
+    </button>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="userAvatar">A</div>
+      <div>
+        <div class="user-name" id="sidebarUserName">Admin</div>
+        <div class="user-role" id="sidebarUserRole">Administrador</div>
+      </div>
+    </div>
+    <button class="btn-cerrar" onclick="doLogout()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Cerrar Sesión
+    </button>
+    <div style="padding:10px 18px 18px;text-align:left;">
+      <span style="font-size:11px;font-weight:700;color:#ffffff;letter-spacing:.3px;line-height:1.5;display:block;font-family:'Source Sans 3',sans-serif;">
+        DESARROLLADO POR: NOÉ LÓPEZ
+      </span>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-area">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button onclick="toggleSidebar()" id="sidebarToggleBtn" title="Mostrar/Ocultar menú"
+        style="background:transparent;border:none;cursor:pointer;padding:6px 8px;border-radius:6px;color:var(--muted);display:flex;align-items:center;transition:.15s;"
+        onmouseover="this.style.background='#f0f3fb'" onmouseout="this.style.background='transparent'">
+        <svg id="toggleIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <div>
+        <div class="page-title-topbar" id="topbarTitle">Dashboard</div>
+        <div class="page-subtitle-topbar" id="topbarSubtitle">Resumen general del sistema</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-topbar btn-topbar-outline" onclick="showPage('importar')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Importar
+      </button>
+      <button class="btn-topbar btn-topbar-gold" onclick="exportExcel()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar
+      </button>
+    </div>
+  </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- ─ INICIO ─ -->
+      <div class="page active" id="page-inicio">
+        <div class="inicio-banner">
+          <div class="inicio-icon">🐦</div>
+          <div class="inicio-text">
+            <h2>BASE DE DATOS POR IMPACTOS 2026</h2>
+            <p>Bienvenido al Sistema GRIAF – Gestión de Reportes de Impactos con Aves y Fauna.<br>
+            Aeropuerto Internacional · Control de Fauna · Registro y seguimiento de incidentes aeronáuticos.</p>
+          </div>
+        </div>
+        <div class="stats-grid" id="initStats"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
+          <div class="chart-card">
+            <h3>Incidentes por Mes</h3><p>Distribución mensual</p>
+            <div class="chart-wrap"><canvas id="chartMes"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Quién Informó</h3><p>Distribución por fuente</p>
+            <div class="chart-wrap"><canvas id="chartInformo"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─ DASHBOARD ─ -->
+      <div class="page" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <div class="page-h-title">Dashboard de Análisis</div>
+            <div class="page-h-sub">Estadísticas y resumen de incidentes 2026</div>
+          </div>
+        </div>
+        <div class="stats-grid" id="dashStats"></div>
+        <div class="charts-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="chart-card">
+            <h3>Tipo de Aeronave</h3><p>Distribución por categoría</p>
+            <div class="chart-wrap"><canvas id="chartAero"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Fase de Vuelo</h3><p>Etapa del incidente</p>
+            <div class="chart-wrap"><canvas id="chartFase"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Luminosidad</h3><p>Condiciones de luz</p>
+            <div class="chart-wrap"><canvas id="chartLum"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Estado de Reportes</h3><p>Cierre vs Seguimiento</p>
+            <div class="chart-wrap"><canvas id="chartEstatus"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Ingestión por Motor</h3><p>Casos confirmados de ingestión</p>
+            <div class="chart-wrap"><canvas id="chartIngestion"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Aterrizaje Forzoso</h3><p>Incidentes con aterrizaje forzoso</p>
+            <div class="chart-wrap"><canvas id="chartAterrForzoso"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Parte de Aeronave Dañada</h3><p>Piezas con daño registrado</p>
+            <div class="chart-wrap"><canvas id="chartParteDanada"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Parte de Aeronave Golpeada</h3><p>Piezas impactadas por ave</p>
+            <div class="chart-wrap"><canvas id="chartParteGolpeada"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Tipo de Ave / Especie</h3><p>Especies identificadas en impactos</p>
+            <div class="chart-wrap"><canvas id="chartEspecie"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─ BASE DE DATOS ─ -->
+      <div class="page" id="page-base">
+        <div class="page-header">
+          <div>
+            <div class="page-h-title">Registro de Reportes</div>
+            <div class="page-h-sub">Base de datos de impactos con aves y fauna · 2026</div>
+          </div>
+          <div class="page-actions" id="baseActions">
+            <button class="btn btn-primary" onclick="openModal()">＋ Nuevo Reporte</button>
+            <button class="btn btn-outline" onclick="exportExcel()">📤 Exportar</button>
+          </div>
+        </div>
+        <!-- BARRA DE BÚSQUEDA Y FILTROS (encima de la tabla) -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+          <input class="search-box" id="searchBox" type="text" placeholder="🔍 Buscar en todos los campos..." oninput="renderTable()" style="flex:1;min-width:200px;background:#fff;border:1.5px solid var(--border);border-radius:7px;padding:9px 14px;color:var(--text);font-size:13px;">
+          <select class="filter-select" id="filterMes" onchange="renderTable()">
+            <option value="">📅 Todos los meses</option>
+            <option value="enero">Enero</option>
+            <option value="febrero">Febrero</option>
+            <option value="marzo">Marzo</option>
+            <option value="abril">Abril</option>
+          </select>
+          <select class="filter-select" id="filterQuien" onchange="renderTable()">
+            <option value="">👤 Todos</option>
+          </select>
+          <select class="filter-select" id="filterEstatus" onchange="renderTable()">
+            <option value="">📌 Todos los estatus</option>
+          </select>
+        </div>
+        <div class="table-container">
+          <div style="overflow:auto; max-height:calc(100vh - 300px);">
+            <table id="mainTable" style="width:max-content; min-width:100%;">
+              <thead style="position:sticky; top:0; z-index:3; background:#f4f6fb;">
+                <tr>
+                  <th style="min-width:36px">#</th>
+                  <th onclick="sortBy('FECHA')" style="min-width:100px;cursor:pointer">📅 Fecha ⇅</th>
+                  <th onclick="sortBy('HORA LOCAL')" style="min-width:70px;cursor:pointer">🕐 Hora ⇅</th>
+                  <th onclick="sortBy('QUIEN INFORMO')" style="min-width:140px;cursor:pointer">👤 Quien Informó ⇅</th>
+                  <th style="min-width:160px">Supervisor</th>
+                  <th style="min-width:70px">Turno</th>
+                  <th style="min-width:90px">Luminosidad</th>
+                  <th style="min-width:90px"># Vuelo</th>
+                  <th style="min-width:80px">Aeronave</th>
+                  <th style="min-width:80px">Matrícula</th>
+                  <th style="min-width:70px">Pista</th>
+                  <th style="min-width:110px">Fase de Vuelo</th>
+                  <th style="min-width:90px">Altura (pies)</th>
+                  <th style="min-width:130px">Consecuencias</th>
+                  <th style="min-width:140px">Especie</th>
+                  <th style="min-width:80px">Tamaño</th>
+                  <th style="min-width:65px">Cantidad</th>
+                  <th style="min-width:150px">Parte Golpeada</th>
+                  <th style="min-width:130px">Parte Dañada</th>
+                  <th style="min-width:100px">Piloto Avisado</th>
+                  <th style="min-width:90px">Aterr. Forzoso</th>
+                  <th style="min-width:100px">Ingestion Motor</th>
+                  <th style="min-width:75px">Fotografía</th>
+                  <th onclick="sortBy('ESTATUS FINAL')" style="min-width:180px;cursor:pointer">🔎 Estatus ⇅</th>
+                  <th style="min-width:75px">Mes</th>
+                  <th style="min-width:90px">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <div class="page-info" id="pageInfo"></div>
+            <div id="paginationBtns"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─ AEROLÍNEAS ─ -->
+      <div class="page" id="page-aerol">
+        <div class="page-header">
+          <div>
+            <div class="page-h-title">Reportes de Aerolíneas</div>
+            <div class="page-h-sub">Incidentes reportados por aerolínea · 2026</div>
+          </div>
+        </div>
+        <div class="table-container" style="padding:20px;">
+          <table id="aerolTable" style="min-width:600px;">
+            <thead>
+              <tr id="aerolHead"></tr>
+            </thead>
+            <tbody id="aerolBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─ IMPORTAR ─ -->
+      <div class="page" id="page-importar">
+        <div class="page-header">
+          <div>
+            <div class="page-h-title">Importar datos</div>
+            <div class="page-h-sub">Cargar registros desde archivo Excel</div>
+          </div>
+        </div>
+        <div class="import-box">
+          <div style="font-size:56px;margin-bottom:16px;">📂</div>
+          <p style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:8px;">Importar desde Excel</p>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:24px;">
+            Seleccione un archivo Excel (.xlsx / .xlsm) con la misma estructura de columnas para importar los datos.
+          </p>
+          <input type="file" id="importFile" accept=".xlsx,.xlsm,.xls" style="display:none" onchange="importExcel(event)">
+          <button class="btn btn-primary" style="font-size:14px;padding:11px 28px;margin:0 auto;" onclick="document.getElementById('importFile').click()">
+            📂 Seleccionar Archivo Excel
+          </button>
+          <div id="importStatus" style="margin-top:20px;font-size:13px;color:var(--muted);"></div>
+          <div style="margin-top:32px;padding:20px;background:#f4f6fb;border-radius:8px;text-align:left;max-width:520px;margin-left:auto;margin-right:auto;border:1px solid var(--border);">
+            <p style="font-weight:700;color:var(--navy);margin-bottom:10px;">📌 Columnas requeridas:</p>
+            <p style="font-size:12px;color:var(--muted);line-height:1.8;">
+              FECHA · HORA LOCAL · QUIEN INFORMO · NOMBRE SUPERVISOR O ENCARGADO · TURNO · LUMINOSIDAD · # DE VUELO · TIPO DE AERONAVE · MATRICULA · PISTA UTILIZADA · FASE DE VUELO · ALTURA APROXIMADA (PIES) · CONSECUENCIAS PARA EL VUELO · NOMBRE DE LA ESPECIE · TAMAÑO DE LA ESPECIE · CANTIDAD DE LA ESPECIE · PARTE DE LA AERONAVE GOLPEADA · PARTE DE LA AERONAVE DAÑADA · SE ADVIRTIÓ AL PILOTO · ATERRIZAJE FORZOSO · PENETRACION A TRAVES DEL PARABRISAS · INGESTION POR LOS MOTORES · FOTOGRAFIA · ESTATUS FINAL
+            </p>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ─ USUARIOS ─ -->
+      <div class="page" id="page-usuarios">
+        <div class="page-header">
+          <div>
+            <div class="page-h-title">Gestión de Usuarios</div>
+            <div class="page-h-sub">Administrar accesos y roles del sistema</div>
+          </div>
+          <button class="btn btn-primary" onclick="openUserModal()">＋ Nuevo Usuario</button>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Usuario</th>
+                <th>Nombre Completo</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- end content -->
+  </div><!-- end main-area -->
+</div><!-- end app -->
+
+<!-- ═══════ MODAL FORM ═══════ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modalTitle">Nuevo Registro</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-grid" id="modalForm"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveRecord()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ DETAIL MODAL ═══════ -->
+<div class="modal-overlay" id="detailOverlay">
+  <div class="modal" style="max-width:800px;">
+    <div class="modal-title">
+      <span>🔍 Detalle del Registro</span>
+      <button class="modal-close" onclick="document.getElementById('detailOverlay').classList.remove('open')">✕</button>
+    </div>
+    <div class="detail-grid" id="detailContent"></div>
+  </div>
+</div>
+
+
+<!-- ═══════ USER MODAL ═══════ -->
+<div class="modal-overlay" id="userModalOverlay">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-title">
+      <span id="userModalTitle">➕ Nuevo Usuario</span>
+      <button class="modal-close" onclick="closeUserModal()">✕</button>
+    </div>
+    <div class="form-grid" style="grid-template-columns:1fr;">
+      <div class="form-field">
+        <label>Nombre de Usuario *</label>
+        <input type="text" id="uUsername" placeholder="ej: jperez" autocomplete="off">
+      </div>
+      <div class="form-field">
+        <label>Nombre Completo *</label>
+        <input type="text" id="uName" placeholder="ej: Juan Pérez">
+      </div>
+      <div class="form-field">
+        <label>Contraseña *</label>
+        <input type="password" id="uPass" placeholder="Mínimo 6 caracteres">
+      </div>
+      <div class="form-field">
+        <label>Rol *</label>
+        <select id="uRole">
+          <option value="digitador">Digitador</option>
+          <option value="admin">Administrador</option>
+          <option value="supervisor">Supervisor</option>
+          <option value="consulta">Solo Consulta</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Estado</label>
+        <select id="uEstado">
+          <option value="activo">Activo</option>
+          <option value="inactivo">Inactivo</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeUserModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveUser()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ GUARDAR MODAL ═══════ -->
+<div class="modal-overlay" id="saveModalOverlay">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-title">
+      <span id="saveModalTitle">💾 Guardar Datos</span>
+      <button class="modal-close" onclick="closeSaveModal()">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:18px;" id="saveModalDesc">Ingrese un nombre para identificar este conjunto de datos.</p>
+    <div class="form-field">
+      <label>Nombre del archivo / registro</label>
+      <input type="text" id="saveNameInput" placeholder="Ej: Impactos_Enero_2026" style="width:100%;background:#f8f9fc;border:1.5px solid var(--border);border-radius:7px;padding:10px 14px;font-size:14px;color:var(--text);">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeSaveModal()">Cancelar</button>
+      <button class="btn btn-primary" id="saveModalBtn" onclick="executeSave()">💾 Guardar y Exportar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ TOAST ═══════ -->
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/users.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/table.js"></script>
+<script src="js/io.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
